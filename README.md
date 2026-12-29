@@ -2,6 +2,8 @@
 
 72 个写真动作，每个都写清楚手放哪、头歪几度、哪条腿在前，复制了就能拿去出图。再加一套拆图的办法：发一张图，拆成同样的文字。
 
+不装也能用。想装的话，Codex 和 Claude 都行。
+
 | 1 站着，斜挎小包 | 2 坐在矮台上 |
 |:---:|:---:|
 | [![第 1 组](examples/1.jpg)](examples/1.jpg) | [![第 2 组](examples/2.jpg)](examples/2.jpg) |
@@ -15,14 +17,42 @@
 图上的数字就是动作编号，点开看大图。
 
 ## 怎么用
-装好以后，对 Claude 这样说：
+
+### 不装，手机上也行
+1. 翻到下面的 [72 个动作](#72-个动作)，点一组进去
+2. 挑一个动作，按文字框上的复制
+3. 贴进你平时用的出图工具，后面接上衣服、场景和光
+
+旁边的白模图也可以存下来，一起传进去当参考。
+
+想拆自己的图：点开 [SKILL.md](SKILL.md)，复制全文，和图一起发给你平时用的 AI（要能看图的），说「照这个拆动作」。
+
+### 装进 Codex
+把这一行发给 Codex，让它跑一下。自己在终端里跑也行，Windows 用 PowerShell。
+
+```
+git clone https://github.com/kkkm2238/ai-portrait-pose-skill "$HOME/.agents/skills/ai-portrait-pose"
+```
+
+用的时候先打 `$ai-portrait-pose`，后面再说要什么。ChatGPT 桌面版里是打 `@` 选它。
+
+### 装进 Claude
+**网页版**：先在设置里打开「Code execution and file creation」，下载 [ai-portrait-pose.zip](https://github.com/kkkm2238/ai-portrait-pose-skill/raw/main/ai-portrait-pose.zip)，再点侧边栏的 Plugins → Add → Upload plugin 传上去。老界面是 Customize → Skills → + → Create skill → Upload a skill。
+
+**Claude Code**：和 Codex 一样，把这一行发给它。
+
+```
+git clone https://github.com/kkkm2238/ai-portrait-pose-skill "$HOME/.claude/skills/ai-portrait-pose"
+```
+
+### 装好以后这样说
 - 发一张图，说「拆动作」：身体、头、两只手、腿、镜头，一条条写出来，最后有一段能直接复制
 - 「3-7 怎么写」：给这个动作的文字和图
 - 「挑 6 个坐着、手碰到脸的」：从 72 个里挑，带图带文字
 - 「3-4 写条提示词，白T恤牛仔裤，傍晚」：写成一整条，动作一字不改
 - 发 AI 出好的图，说「这是用 2-8 出的，哪里不对」：说差在哪，再给一段改图的话
 
-不装也能用：72 个动作的图和文字都在 [references](references) 里，点开就能复制。
+切图、拼图要用 Python 的 `pillow` 和 `numpy`，电脑上没有的话先装：`pip install pillow numpy`
 
 ## 一个动作长这样
 <img src="assets/3-4.jpg" width="240" alt="3-4 挥手，后抬脚">
@@ -36,16 +66,6 @@
 腿和脚：画面右边的腿站直。画面左边的腿膝盖贴着它，小腿往左后方抬起来，鞋底朝画面左边。
 镜头：全身，平视，正面拍。
 ```
-
-## 怎么装
-- **手机、网页上的 Claude**：下载 [ai-portrait-pose.zip](https://github.com/kkkm2238/ai-portrait-pose-skill/raw/main/ai-portrait-pose.zip)，在 Claude 的 Skills 页面里上传。设置里的「Code execution and file creation」要开着
-- **Claude Code**：
-
-```
-git clone https://github.com/kkkm2238/ai-portrait-pose-skill ~/.claude/skills/ai-portrait-pose
-```
-
-切图、拼图的脚本要用 Python 的 `pillow` 和 `numpy`，没有的话先装：`pip install pillow numpy`
 
 ## 72 个动作
 点组名，看这一组的图和文字，每个动作一个框，按一下就能复制。

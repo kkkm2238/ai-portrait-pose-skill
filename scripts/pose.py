@@ -145,7 +145,7 @@ def zoom(src, out, box):
     from PIL import Image, ImageOps
     m = crop(ImageOps.exif_transpose(Image.open(src)).convert("RGB"), box)
     fit(m, 1100).save(out, quality=93)
-    print(out)
+    print(Path(out).resolve())
 
 
 def sheet(out, ids, plain=False):
@@ -165,7 +165,7 @@ def sheet(out, ids, plain=False):
         o.paste(t if plain else tag(t, i), (k % c * (w + gap), k // c * (h + gap)))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     o.save(out, quality=90)
-    print(out, o.size)
+    print(Path(out).resolve(), o.size)
 
 
 def main(a):
