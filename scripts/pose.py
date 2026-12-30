@@ -19,19 +19,26 @@ HAN = "零一二三四五六七八九"
 
 def block(i):
     """动作库里一个动作的原文：(名字, 各行, 关键)"""
-    m = re.fullmatch(r"([1-8])-([1-9])", i)
-    if not m:
-        sys.exit(f"没有 {i} 这个编号。动作库是 1-1 到 8-9。")
+    m = re.fullmatch(r"([1-9]|1[0-5])-([1-9])", i)
+    if not m or (m[1] == "15" and int(m[2]) > 7):
+        sys.exit(f"没有 {i} 这个编号。动作库是 1-1 到 15-7，第 15 组只有 7 个。")
     t = (ROOT / "references" / f"{m[1]}.md").read_text(encoding="utf-8")
     b = re.search(rf"^## {i} (.+?)\n(.*?)(?=^## |\Z)", t, re.S | re.M)
     rows = re.search(r"^```\n(.*?)\n```", b[2], re.S | re.M)[1].split("\n")[1:]  # 框里第一行是名字
     return b[1], rows, re.search(r"^关键：.*", b[2], re.M)[0]
 
 
+def place(i):
+    """第 9 组以后多一行「场景」，前 8 组没有"""
+    t = (ROOT / "references" / f"{i.split('-')[0]}.md").read_text(encoding="utf-8")
+    b = re.search(rf"^## {i} .+?\n(.*?)(?=^## |\Z)", t, re.S | re.M)
+    return re.findall(r"^场景：.*", b[1], re.M)
+
+
 def text(ids):
     for i in ids:
         name, rows, key = block(i)
-        print(f"【{i}】{name}", *rows, key, "", sep="\n")
+        print(f"【{i}】{name}", *rows, *place(i), key, "", sep="\n")
 
 
 def grid(ids, apart=False):
