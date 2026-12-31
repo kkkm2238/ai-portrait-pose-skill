@@ -5,10 +5,12 @@
   pose.py zoom  图 输出.jpg 左,上,右,下             放大图里的一块
   pose.py text  3-7 5-1 ...                         打印动作库里的原文
   pose.py grid  3-7 5-1 ... [--set]                 把几个动作写成一段宫格文字（4、6、9 个都行）；--set 写成一组分开的照片
+  pose.py one   输出.jpg 3-7                        取出一个动作的白模图
   pose.py sheet 输出.jpg 3-7 5-1 ... [--plain]      把几个动作的图拼成一张，带编号；--plain 不带编号，当参考图用
 
 左,上,右,下 都是百分比，例如 0,40,100,100 就是下面六成。
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -55,6 +57,23 @@ def grid(ids, apart=False):
 
 
 # ---------- 图 ----------
+def pic(i):
+    """一个动作的白模图。有单张就用单张；安装包里每组拼成一张，按 index.json 切出来"""
+    from PIL import Image
+    f = ROOT / "assets" / f"{i}.jpg"
+    if f.exists():
+        return Image.open(f).convert("RGB")
+    x, y, w, h = json.loads((ROOT / "assets" / "index.json").read_text(encoding="utf-8"))[i]
+    return Image.open(ROOT / "assets" / f"group-{i.split('-')[0]}.jpg").convert("RGB").crop((x, y, x + w, y + h))
+
+
+def one(out, i):
+    block(i)                                            # 编号不对就停
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    pic(i).save(out, quality=92)
+    print(Path(out).resolve())
+
+
 def tag(im, word, size=44):
     """左上角写编号"""
     from PIL import ImageDraw, ImageFont
@@ -164,7 +183,7 @@ def sheet(out, ids, plain=False):
     w, h, gap = 420, 560, 12                            # 每格 3:4，比例不同的图四周补上它自己的底色
     o = Image.new("RGB", (c * w + (c - 1) * gap, -(-n // c) * (h + gap) - gap), "white")
     for k, i in enumerate(ids):
-        m = Image.open(ROOT / "assets" / f"{i}.jpg").convert("RGB")
+        m = pic(i)
         z = min(w / m.width, h / m.height)
         m = m.resize((round(m.width * z), round(m.height * z)), Image.LANCZOS)
         t = Image.new("RGB", (w, h), m.getpixel((3, 3)))
@@ -196,6 +215,8 @@ def main(a):
             cut(rest[0], rest[1], rest[2] if len(rest) > 2 else "3x3", box)
         elif cmd == "zoom":
             zoom(rest[0], rest[1], box or rest[2])
+        elif cmd == "one" and len(rest) == 2:
+            one(*rest)
         elif cmd == "sheet" and len(rest) > 1:
             sheet(rest[0], rest[1:], plain)
         else:
