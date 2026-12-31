@@ -19,9 +19,9 @@ HAN = "零一二三四五六七八九"
 
 def block(i):
     """动作库里一个动作的原文：(名字, 各行, 关键)"""
-    m = re.fullmatch(r"([1-9]|1[0-5])-([1-9])", i)
+    m = re.fullmatch(r"([1-9]|1[0-9]|2[01])-([1-9])", i)
     if not m or (m[1] == "15" and int(m[2]) > 7):
-        sys.exit(f"没有 {i} 这个编号。动作库是 1-1 到 15-7，第 15 组只有 7 个。")
+        sys.exit(f"没有 {i} 这个编号。动作库是 1-1 到 21-9，第 15 组只有 7 个。")
     t = (ROOT / "references" / f"{m[1]}.md").read_text(encoding="utf-8")
     b = re.search(rf"^## {i} (.+?)\n(.*?)(?=^## |\Z)", t, re.S | re.M)
     rows = re.search(r"^```\n(.*?)\n```", b[2], re.S | re.M)[1].split("\n")[1:]  # 框里第一行是名字
